@@ -28,5 +28,45 @@ namespace MoviesAPI.Controllers
 
             return Ok(movies);
         }
+
+        // GET: api/movies/1
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetMovie(int id)
+        {
+            var movieSql = @"
+                SELECT
+                    Id,
+                    Title,
+                    Synopsis,
+                    Runtime,
+                    ReleaseDate,
+                    ImageUrl
+                FROM Movie
+                WHERE Id = @Id";
+
+            var movie = await _db.QueryFirstOrDefaultAsync<Details>(movieSql, new { Id = id });
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            var reviewSql = @"
+                SELECT
+                    Description,
+                    Rating,
+                    CreatedBy
+                FROM CriticReview
+                WHERE MovieId = @Id
+                AND IsPublished = 1";
+
+            var reviews = await _db.QueryAsync<Reviews>(
+                reviewSql,
+                new { Id = id });
+
+            movie.Reviews = reviews.ToList();
+
+            return Ok(movie);
+        }
     }
 }
