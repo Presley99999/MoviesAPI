@@ -29,7 +29,7 @@ namespace MoviesAPI.Controllers
             return Ok(movies);
         }
 
-        // GET: api/movies/1
+        //sort movies by id's and reviews
         [HttpGet("{id}")]
         public async Task<IActionResult> GetMovie(int id)
         {
